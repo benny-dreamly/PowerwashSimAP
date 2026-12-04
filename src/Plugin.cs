@@ -59,12 +59,14 @@ public class Plugin : BasePlugin
             return;
         }
 
-        RawLocationData = File.ReadAllText($"{ModDir}/LocationTransformData.txt")
-                              .Replace("\r", "")
-                              .Split('\n')
-                              .Where(line => !line.StartsWith("//") && line != "")
-                              .Select(line => line.Split(','))
-                              .ToArray();
+        RawLocationData =
+        [
+            .. File.ReadAllText($"{ModDir}/LocationTransformData.txt")
+                   .Replace("\r", "")
+                   .Split('\n')
+                   .Where(line => !line.StartsWith("//") && line != "")
+                   .Select(line => line.Split(',')),
+        ];
 
         CleanParts = File.ReadAllText($"{ModDir}/Locations.txt")
                          .Replace("\r", "")
@@ -83,11 +85,11 @@ public class Plugin : BasePlugin
             // base game
             ["MainMenuButton_CareerOverview"] = ["CareerOverviewScreen(Clone)", "MainMenuButton_Specials"],
             ["CareerOverviewScreen(Clone)"] = ["LocationsButton", "VehiclesButton"],
-            ["VehiclesButton"] = RawLocationData.Take(18).Select(arr => arr[0]).ToArray(),
-            ["FilterButton(Clone) (0)"] = RawLocationData.Take(12).Select(arr => arr[0]).ToArray(),
-            ["FilterButton(Clone) (1)"] = RawLocationData.Skip(12).Take(2).Select(arr => arr[0]).ToArray(),
-            ["FilterButton(Clone) (2)"] = RawLocationData.Skip(14).Take(4).Select(arr => arr[0]).ToArray(),
-            ["LocationsButton"] = RawLocationData.Skip(18).Take(20).Select(arr => arr[0]).ToArray(),
+            ["VehiclesButton"] = [.. RawLocationData.Take(18).Select(arr => arr[0])],
+            ["FilterButton(Clone) (0)"] = [.. RawLocationData.Take(12).Select(arr => arr[0])],
+            ["FilterButton(Clone) (1)"] = [.. RawLocationData.Skip(12).Take(2).Select(arr => arr[0])],
+            ["FilterButton(Clone) (2)"] = [.. RawLocationData.Skip(14).Take(4).Select(arr => arr[0])],
+            ["LocationsButton"] = [.. RawLocationData.Skip(18).Take(20).Select(arr => arr[0])],
 
             // bonus jobs
             ["MainMenuButton_Specials"] =
@@ -96,13 +98,13 @@ public class Plugin : BasePlugin
                 "BonusGridElement(Clone) (3)", "BonusGridElement(Clone) (4)", "BonusGridElement(Clone) (5)",
                 "BonusGridElement(Clone) (6)"
             ],
-            ["BonusGridElement(Clone) (0)"] = RawLocationData.Skip(38).Take(4).Select(arr => arr[0]).ToArray(),
-            ["BonusGridElement(Clone) (1)"] = RawLocationData.Skip(42).Take(3).Select(arr => arr[0]).ToArray(),
-            ["BonusGridElement(Clone) (2)"] = RawLocationData.Skip(45).Take(3).Select(arr => arr[0]).ToArray(),
-            ["BonusGridElement(Clone) (3)"] = RawLocationData.Skip(48).Take(2).Select(arr => arr[0]).ToArray(),
-            ["BonusGridElement(Clone) (4)"] = RawLocationData.Skip(50).Take(2).Select(arr => arr[0]).ToArray(),
-            ["BonusGridElement(Clone) (5)"] = RawLocationData.Skip(52).Take(1).Select(arr => arr[0]).ToArray(),
-            ["BonusGridElement(Clone) (6)"] = RawLocationData.Skip(53).Take(2).Select(arr => arr[0]).ToArray(),
+            ["BonusGridElement(Clone) (0)"] = [.. RawLocationData.Skip(38).Take(4).Select(arr => arr[0])],
+            ["BonusGridElement(Clone) (1)"] = [.. RawLocationData.Skip(42).Take(3).Select(arr => arr[0])],
+            ["BonusGridElement(Clone) (2)"] = [.. RawLocationData.Skip(45).Take(3).Select(arr => arr[0])],
+            ["BonusGridElement(Clone) (3)"] = [.. RawLocationData.Skip(48).Take(2).Select(arr => arr[0])],
+            ["BonusGridElement(Clone) (4)"] = [.. RawLocationData.Skip(50).Take(2).Select(arr => arr[0])],
+            ["BonusGridElement(Clone) (5)"] = [.. RawLocationData.Skip(52).Take(1).Select(arr => arr[0])],
+            ["BonusGridElement(Clone) (6)"] = [.. RawLocationData.Skip(53).Take(2).Select(arr => arr[0])],
 
             // dlc
             ["MainMenuButton_DLC"] =
@@ -112,23 +114,23 @@ public class Plugin : BasePlugin
                 "DLCGridElement(Clone) (6)", "DLCGridElement(Clone) (7)"
             ],
             ["DLCGridElement(Clone) (6)"] = ["FinalFantasyCampaignScreen(Clone)"],
-            ["FinalFantasyCampaignScreen(Clone)"] = RawLocationData.Skip(55).Take(5).Select(arr => arr[0]).ToArray(),
+            ["FinalFantasyCampaignScreen(Clone)"] = [.. RawLocationData.Skip(55).Take(5).Select(arr => arr[0])],
             ["DLCGridElement(Clone) (7)"] = ["TombRaiderCampaignScreen(Clone)"],
-            ["TombRaiderCampaignScreen(Clone)"] = RawLocationData.Skip(60).Take(5).Select(arr => arr[0]).ToArray(),
+            ["TombRaiderCampaignScreen(Clone)"] = [.. RawLocationData.Skip(60).Take(5).Select(arr => arr[0])],
 
             // paid dlc
             ["DLCGridElement(Clone) (0)"] = ["CheeseCampaignScreen(Clone)"],
-            ["CheeseCampaignScreen(Clone)"] = RawLocationData.Skip(65).Take(5).Select(arr => arr[0]).ToArray(),
+            ["CheeseCampaignScreen(Clone)"] = [.. RawLocationData.Skip(65).Take(5).Select(arr => arr[0])],
             ["DLCGridElement(Clone) (1)"] = ["ShrekCampaignScreen(Clone)"],
-            ["ShrekCampaignScreen(Clone)"] = RawLocationData.Skip(70).Take(5).Select(arr => arr[0]).ToArray(),
+            ["ShrekCampaignScreen(Clone)"] = [.. RawLocationData.Skip(70).Take(5).Select(arr => arr[0])],
             ["DLCGridElement(Clone) (2)"] = ["AAPCampaignScreen(Clone)"],
-            ["AAPCampaignScreen(Clone)"] = RawLocationData.Skip(75).Take(5).Select(arr => arr[0]).ToArray(),
+            ["AAPCampaignScreen(Clone)"] = [.. RawLocationData.Skip(75).Take(5).Select(arr => arr[0])],
             ["DLCGridElement(Clone) (3)"] = ["Warhammer40KCampaignScreen(Clone)"],
-            ["Warhammer40KCampaignScreen(Clone)"] = RawLocationData.Skip(80).Take(5).Select(arr => arr[0]).ToArray(),
+            ["Warhammer40KCampaignScreen(Clone)"] = [.. RawLocationData.Skip(80).Take(5).Select(arr => arr[0])],
             ["DLCGridElement(Clone) (4)"] = ["BTTFCampaignScreen(Clone)"],
-            ["BTTFCampaignScreen(Clone)"] = RawLocationData.Skip(85).Take(5).Select(arr => arr[0]).ToArray(),
+            ["BTTFCampaignScreen(Clone)"] = [.. RawLocationData.Skip(85).Take(5).Select(arr => arr[0])],
             ["DLCGridElement(Clone) (5)"] = ["SpongeBobCampaignScreen(Clone)"],
-            ["SpongeBobCampaignScreen(Clone)"] = RawLocationData.Skip(90).Take(6).Select(arr => arr[0]).ToArray(),
+            ["SpongeBobCampaignScreen(Clone)"] = [.. RawLocationData.Skip(90).Take(6).Select(arr => arr[0])],
         };
 
         ClassInjector.RegisterTypeInIl2Cpp<APGui>();
