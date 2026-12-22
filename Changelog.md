@@ -1,3 +1,8 @@
+# v0.5.15
+
+- [Client] Fixed character limit existing on text inputs? wtf? why were they there?
+- [Client] Updated goal system to comply with my ap wrapper (no actuall change)
+
 # v0.5.14
 
 - [Client] Fixed a bug that prevents connecting to ap if you have done one of the 4 seasonal levels

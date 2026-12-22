@@ -26,7 +26,7 @@ public static class LevelProgressionPatch
 
         if (Plugin.IsDebug is Plugin.DebugWant.Washables)
         {
-            CleanParts[__instance.gameObject.scene.name] = WashTargets.OrderBy(s => s).ToArray();
+            CleanParts[__instance.gameObject.scene.name] = [.. WashTargets.OrderBy(s => s)];
             WashTargets.Clear();
             return;
         }
