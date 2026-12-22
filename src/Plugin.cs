@@ -146,6 +146,10 @@ public class Plugin : BasePlugin
         // Harmony.CreateAndPatchAll(typeof(ShopPatch));
         // Harmony.CreateAndPatchAll(typeof(BuyPowerWasherPatch));
         Harmony.CreateAndPatchAll(typeof(UnlockAllEquipmentPatch));
+        // Equipment/Shop Equipment shuffles: the patches no-op unless connected with the
+        // matching slot-data option enabled, so they are safe to register unconditionally.
+        Harmony.CreateAndPatchAll(typeof(EquipmentPatch.PickableItemCanInteractPatch));
+        Harmony.CreateAndPatchAll(typeof(ShopEquipmentPatch.IsEquipmentUnlockedPatch));
 
         if (IsDebug is DebugWant.Stats)
         {

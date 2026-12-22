@@ -160,6 +160,9 @@ public class APGui : MonoBehaviour
             State = "";
             File.WriteAllText("ApConnection.txt", $"{Ipporttext}\n{Password}\n{Slot}");
             TimeAccumulator = 0;
+            // Connect only happens from the title screen, which is always a safe point to
+            // switch save slots (never inside a job).
+            SaveSlotController.OnConnected();
         }
 
         if (IsConnected() && GUI.Button(new Rect(20 + Offset.x, 210 + Offset.y, 180, 30), "Disconnect"))

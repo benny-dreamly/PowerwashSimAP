@@ -22,7 +22,13 @@ public static class ApDirtClient
     public static int Jobs;
     public static bool Objectsanity;
     public static bool Percentsanity;
+    public static bool EquipmentShuffle;
+    public static bool ShopEquipmentShuffle;
     public static List<string> Allowed = [];
+    /// <summary>Non-level "{...} Unlock" items received (Ladder Unlock, washer unlocks, ...).</summary>
+    public static HashSet<string> UnlockedItems = [];
+    /// <summary>uniqueId -> AP item name for shop-equipment shuffle, from slot data "shop_equipment".</summary>
+    public static Dictionary<long, string> EquipmentIdToItemName = [];
     public static string[] GoalLevelsOpen = [];
     public static GoalType Goal = 0;
     public static long LevelCount = -1;
@@ -75,6 +81,7 @@ public static class ApDirtClient
         Client?.TryDisconnect();
         Client = null;
         Plugin.Log.LogInfo("Disconnected");
+        SaveSlotController.OnDisconnected();
     }
 
     public static void HasConnected()
@@ -84,6 +91,14 @@ public static class ApDirtClient
         WinCondition = (long)slotdata["jobs_done"];
         if (slotdata.TryGetValue("percentsanity", out var temp)) Percentsanity = (bool)temp;
         if (slotdata.TryGetValue("objectsanity", out var temp1)) Objectsanity = (bool)temp1;
+        if (slotdata.TryGetValue("equipment_shuffle", out var equip)) EquipmentShuffle = IsTruthy(equip);
+        if (slotdata.TryGetValue("shop_equipment_shuffle", out var shopEquip))
+            ShopEquipmentShuffle = IsTruthy(shopEquip);
+        EquipmentIdToItemName = ParseShopEquipment(
+            slotdata.TryGetValue("shop_equipment", out var shopEquipment) ? shopEquipment : null);
+        if (EquipmentIdToItemName.Count > 0)
+            Plugin.Log.LogInfo(
+                $"[AP] Shop equipment mapping: [{string.Join(", ", EquipmentIdToItemName.Select(kv => $"{kv.Key}->{kv.Value}"))}]");
 
         if (slotdata.TryGetValue("goal_levels", out var temp3))
         {
@@ -158,15 +173,90 @@ public static class ApDirtClient
                       .ToArray();
 
         Jobs += newItems.Count(item => item == "A Job Well Done");
-        var newAllowed = newItems.Where(item => item.EndsWith(" Unlock"))
-                                 .Select(item => LevelUnlockDictionary[item])
-                                 .ToArray();
+
+        // Split unlock items into level unlocks (existing behaviour) and everything else
+        // (Ladder Unlock, washer unlocks, ...), which feed the equipment shuffles.
+        var newAllowed = new List<string>();
+        foreach (var item in newItems.Where(item => !string.IsNullOrEmpty(item) && item.EndsWith(" Unlock")))
+        {
+            if (LevelUnlockDictionary.TryGetValue(item, out var level))
+            {
+                if (Allowed.Contains(level)) continue;
+                Allowed.Add(level);
+                newAllowed.Add(level);
+            }
+            else if (UnlockedItems.Add(item))
+            {
+                Plugin.Log.LogInfo($"[AP] Equipment unlocked: [{item}] ({UnlockedItems.Count} total)");
+            }
+        }
 
         if (!newAllowed.Any()) return;
-        Allowed.AddRange(newAllowed);
         Plugin.Log.LogInfo($"New allowed: [{string.Join(", ", newAllowed.Select(s => LabelNameToLocationName[s]))}]");
         UpdateAvailableLevelGoal();
     }
+
+    private static bool IsTruthy(object? value)
+        => value switch
+        {
+            bool b => b,
+            long l => l != 0,
+            int i => i != 0,
+            string s => s is "1" or "True" or "true",
+            _ => false,
+        };
+
+    /// <summary>
+    /// Parses slot data "shop_equipment": a list of {"unique_id": N, "item_name": "..."} entries.
+    /// Accepts JSON-native lists and the stringified-Python form AP can hand through.
+    /// </summary>
+    private static Dictionary<long, string> ParseShopEquipment(object? raw)
+    {
+        var result = new Dictionary<long, string>();
+        IEnumerable<object>? entries = raw switch
+        {
+            null => null,
+            IEnumerable<object> list when raw is not string => list,
+            string s when s.Trim().Length > 2 => s.Trim('[', ']')
+                .Split(',')
+                .Select(pair => (object)new Dictionary<string, object?>
+                {
+                    ["unique_id"] = pair.Split(':').FirstOrDefault()?.Trim().Trim(''', '{', '}', '"'),
+                    ["item_name"] = string.Join(":", pair.Split(':').Skip(1)).Trim().Trim(''', '"'),
+                }),
+            _ => null,
+        };
+        if (entries == null) return result;
+
+        foreach (var entry in entries)
+        {
+            string? itemName = null;
+            long uniqueId = -1;
+            if (entry is Dictionary<string, object?> dict)
+            {
+                if (dict.TryGetValue("item_name", out var nameObj)) itemName = nameObj?.ToString();
+                if (dict.TryGetValue("unique_id", out var idObj))
+                    _ = long.TryParse(idObj?.ToString(), out uniqueId);
+            }
+            else if (entry is IReadOnlyDictionary<string, object> readOnly)
+            {
+                if (readOnly.TryGetValue("item_name", out var nameObj)) itemName = nameObj?.ToString();
+                if (readOnly.TryGetValue("unique_id", out var idObj))
+                    _ = long.TryParse(idObj?.ToString(), out uniqueId);
+            }
+            if (!string.IsNullOrWhiteSpace(itemName) && uniqueId >= 0)
+                result[uniqueId] = itemName!;
+        }
+        return result;
+    }
+
+    public static bool TryGetEquipmentItemName(long uniqueId, out string itemName)
+        => EquipmentIdToItemName.TryGetValue(uniqueId, out itemName!) && !string.IsNullOrEmpty(itemName);
+
+    public static bool IsItemUnlocked(string itemName) => UnlockedItems.Contains(itemName);
+
+    public static bool IsLadderUnlocked()
+        => !EquipmentShuffle || UnlockedItems.Contains("Ladder Unlock");
 
     public static bool IsMissingNonStrict(string locationName)
     {
