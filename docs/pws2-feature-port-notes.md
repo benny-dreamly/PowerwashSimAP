@@ -113,7 +113,6 @@ Goal: with the option on, in-level ladders can't be picked up until `"Ladder Unl
 | `PWS.PickableItem.CanInteract()` @ `180b343d0` | The interaction gate: returns the virtual `get_CanBeCarried` && !virtual `get_Obstructed`. |
 | `PWS.Ladder` (subclasses `PickableItem`) | Overrides `get_CanBeCarried` (and `get_Obstructed`, `get_MaxPlayerDistance`, `get_ExtensionPosition` — ladders have extension state). Climbing behaviour is `PWS.Climbable`. |
 | `PWS.PickableItemHandler.StartInteraction/EndInteraction/SetCarryingItem` | The actual pickup flow — alternative patch point. |
-| `PWS.WashManager` / `PWS.States.PlayingState` | Not equipment, but the check-sending hooks for percent/objectsanity live here (`OnProgressChanged`, `get_CurrentProgress`, `ItemWashedCompletely`, `CompleteJob`; `GetLoadedWashTargets`, `OnSurfaceCompletelyCleaned`). |
 
 ### Behavior to patch
 
